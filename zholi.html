@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/nz/"><!-- the form lives at /nz; images and config.js load from /nz/ -->
+<script src="config.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jholi Seva — Sabha Sponsorship · BAPS New Zealand</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root{--bg:#F5F4F7;--card:#fff;--ink:#2B1B2E;--ink2:#5E5163;--muted:#8C8392;--navy:#2B1B2E;--orange:#D9770F;--orange-d:#B4580A;--soft:#FCEBD7;--line:#E6E1EA;--good:#2F7D4F;--serif:Arial,"Helvetica Neue",Helvetica,sans-serif}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:15px/1.5 Arial,"Helvetica Neue",Helvetica,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:110px}
+  button{font:inherit;cursor:pointer}
+  .hidden{display:none!important}
+  header.hero{background-color:#2B1B2E;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-width='1.2'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z'/%3E%3Ccircle cx='22' cy='22' r='7'/%3E%3Cpath d='M22 15v14M15 22h14'/%3E%3C/g%3E%3C/svg%3E");color:#fff;padding:38px 20px 34px;text-align:center}
+  header.hero .k{font-size:13.5px;color:#F2B567;font-weight:600}
+  header.hero h1{margin:6px 0 4px;font-family:var(--serif);font-weight:600;font-size:34px}
+  header.hero .where{font-weight:600;color:#F7E3CC;margin-bottom:8px;min-height:22px}
+  header.hero p{margin:0 auto;max-width:560px;color:#D7C9DA;font-size:14.5px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px}
+  .step{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--ink);margin:28px 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-weight:700;color:var(--ink2);transition:all .15s}
+  .chip.on{border-color:var(--navy);background:var(--navy);color:#fff}
+  .chip .n{display:inline-block;min-width:18px;margin-left:6px;font-size:11px;background:var(--orange);color:#fff;border-radius:999px;padding:1px 6px}
+  .month{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 2px rgba(31,56,100,.04)}
+  .month .mh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#FBFAFC}
+  .month .mh b{color:var(--ink);font-family:var(--serif);font-weight:600;font-size:16px}
+  .linkbtn{background:none;border:none;color:var(--orange-d);font-weight:700;font-size:13px;padding:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:12px}
+  .sab{position:relative;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px 10px 40px;min-height:74px;transition:all .15s}
+  .sab:hover{border-color:#d9c9b4;transform:translateY(-1px)}
+  .sab .box{position:absolute;left:12px;top:13px;width:18px;height:18px;border-radius:5px;border:2px solid #cfc6b9;background:#fff}
+  .sab.on{border-color:var(--orange);background:#fff7f0}
+  .sab.on .box{background:var(--orange);border-color:var(--orange)}
+  .sab.on .box:after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+  .sab .d{font-weight:800;color:var(--navy)} .sab .t{font-size:13px;color:var(--ink2)} .sab .p{font-size:13px;font-weight:700;margin-top:2px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;color:var(--orange-d);background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(31,56,100,.08);padding:12px 16px;z-index:5}
+  .bar .in{max-width:860px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .bar .sum b{font-size:18px;color:var(--navy)} .bar .sum span{color:var(--ink2);font-size:13px;display:block}
+  .btn{background:var(--orange-d);color:#fff;border:none;border-radius:11px;padding:12px 20px;font-weight:800;transition:background .15s}
+  .btn:hover{background:#9C4B07} .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(31,56,100,.04)}
+  label{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 5px}
+  input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(31,56,100,.1)}
+  .f2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} .fld{margin-bottom:14px}
+  @media(max-width:600px){.f2{grid-template-columns:1fr} header.hero h1{font-size:25px}}
+  .hint{font-size:12px;color:var(--muted);font-weight:500}
+  table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.4px} .r{text-align:right}
+  .x{background:none;border:none;color:var(--muted);font-size:18px;line-height:1}
+  .err{background:#fdeaea;color:#9b1c1c;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+  .done{text-align:center;padding:40px 18px}
+  .done .tick{width:62px;height:62px;border-radius:50%;background:#e6f4ea;color:var(--good);font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+  .empty{color:var(--ink2);text-align:center;padding:30px 10px}
+  .trap{position:absolute;left:-5000px}
+  .other{margin-top:10px;font-size:13px}
+  .other select{max-width:320px;margin-top:6px}
+  details.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+  details.cat>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:#FBFAFC}
+  details.cat>summary::-webkit-details-marker{display:none}
+  details.cat>summary .ct{font-family:var(--serif);font-weight:600;font-size:17px;color:var(--ink)}
+  details.cat>summary .cs{font-size:13px;color:var(--ink2)}
+  details.cat>summary .cp{font-weight:700;color:var(--orange-d);white-space:nowrap}
+  details.cat>summary:after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px 6px;transition:transform .15s;flex:none}
+  details.cat[open]>summary:after{transform:rotate(-135deg);margin-bottom:-4px}
+  details.cat[open]>summary{border-bottom:1px solid var(--line)}
+  .mlabel{font-size:13px;font-weight:700;color:var(--ink2);padding:12px 14px 0}
+  .pick{padding:12px 14px 14px}
+  .pick .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pick input{max-width:200px}
+  .dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .dchip{display:inline-flex;align-items:center;gap:6px;background:#FFF4E8;border:1.5px solid var(--orange);color:var(--ink);border-radius:999px;padding:4px 6px 4px 12px;font-weight:600;font-size:13px}
+  .dchip button{border:none;background:none;color:var(--muted);font-size:16px;line-height:1;padding:0 4px}
+  .jump{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+  .jump a{font-size:13px;font-weight:600;color:var(--ink2);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  .jump a:hover{border-color:var(--orange);color:var(--ink)}
+  .nrow{display:grid;grid-template-columns:110px 1fr 32px;gap:8px;margin-bottom:8px;align-items:center}
+  @media(max-width:480px){.nrow{grid-template-columns:92px 1fr 28px}}
+  .occ{margin-top:6px;padding:8px 10px;font-size:13.5px}
+  .spin{width:22px;height:22px;border:3px solid #eadfce;border-top-color:var(--orange);border-radius:50%;animation:sp .8s linear infinite;margin:30px auto}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ---------- v6: Arial, refined & airy ---------- */
+  body{background:#F6F5F8;padding-bottom:130px}
+  header.hero{padding:48px 20px 44px;background-color:#24152A;background-image:radial-gradient(110% 80% at 50% 0%,rgba(217,119,15,.30) 0%,rgba(217,119,15,0) 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-width='1.2'%3E%3Cpath d='M22 2 42 22 22 42 2 22Z'/%3E%3Ccircle cx='22' cy='22' r='7'/%3E%3Cpath d='M22 15v14M15 22h14'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(185deg,#301C36 0%,#1D1022 100%)}
+  header.hero .k{font-size:13px;letter-spacing:.02em}
+  header.hero h1{font-size:40px;font-weight:700;letter-spacing:-.035em;margin:8px 0 6px}
+  header.hero .where{font-size:15.5px}
+  header.hero p{font-size:15px;line-height:1.6;margin-top:6px}
+  .step{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:30px 0 12px}
+  .chip{border-radius:999px;font-weight:700;padding:9px 18px;border-color:#E3DEE7}
+  .chip.on{background:#2B1B2E;border-color:#2B1B2E;box-shadow:0 4px 12px rgba(43,27,46,.2)}
+  .jump a{border-color:#E3DEE7;padding:6px 13px}
+  details.cat{border-radius:20px;border-color:#ECE8EF;box-shadow:0 1px 2px rgba(43,27,46,.04),0 8px 24px rgba(43,27,46,.05);margin-bottom:14px}
+  details.cat>summary{background:#fff;padding:18px 20px}
+  details.cat[open]>summary{border-bottom-color:#F0ECF2}
+  details.cat>summary .ct{font-weight:700;letter-spacing:-.015em;font-size:17.5px}
+  .grid{gap:12px;padding:14px 16px 16px}
+  .sab{border-radius:14px;border-color:#ECE8EF;padding:12px 14px 12px 42px}
+  .sab:hover{border-color:#E0C6A8;transform:none;box-shadow:0 4px 14px rgba(43,27,46,.06)}
+  .sab.on{background:#FFF6EC;border-color:#D9770F;box-shadow:0 0 0 3px rgba(217,119,15,.13)}
+  .sab .box{border-radius:6px}
+  .mlabel{padding:14px 16px 0}
+  .card{border-radius:20px;border-color:#ECE8EF;box-shadow:0 1px 2px rgba(43,27,46,.04),0 8px 24px rgba(43,27,46,.05);padding:22px}
+  input,select,textarea{border-radius:12px;border-color:#E3DEE7}
+  .btn{border-radius:999px;padding:13px 24px;font-weight:700;background:linear-gradient(180deg,#C8660D 0%,#AC5309 100%);box-shadow:0 2px 6px rgba(172,83,9,.3)}
+  .btn:hover{background:linear-gradient(180deg,#B85C0B 0%,#984807 100%)}
+  .btn.ghost{background:#fff;box-shadow:none;border-color:#E3DEE7}
+  .btn:disabled{opacity:.4;box-shadow:none}
+  .bar{left:12px;right:12px;bottom:12px;border-radius:22px;border:1px solid #ECE8EF;box-shadow:0 16px 44px rgba(43,27,46,.18);padding:12px 14px 12px 20px;max-width:860px;margin:0 auto}
+  .dchip{border-radius:999px}
+  details.cat>summary .cp{margin-left:auto}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  @media(max-width:480px){.grid{gap:10px;padding:12px}.sab{padding:11px 11px 11px 38px}.sab .box{left:11px}}
+  .sab{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;min-height:84px}
+  .sab .p{margin-top:auto;padding-top:4px}
+  .done .tick{width:68px;height:68px}
+  .sab .ev{font-weight:700;color:#8A4307;font-size:14px;line-height:1.35;margin-top:1px}
+  .sab.on .ev{color:#7A3A05}
+  .bar .sum .lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  .bar .sum b{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.15}
+  .bar.has .sum b{color:#AC5309}
+  .bar .sum span#selT{font-size:13px;color:var(--ink2)}
+  tr.grand td{background:#FFF4E8;border-bottom:none;font-weight:700;font-size:16px;padding:14px 10px}
+  tr.grand td:first-child{border-radius:12px 0 0 12px}
+  tr.grand td:last-child{border-radius:0 12px 12px 0}
+  tr.grand td.r{font-size:24px;color:#AC5309;letter-spacing:-.02em}
+  /* total bar: light tint instead of plain white */
+  .bar{background:#FFF6EC;border-color:#F2D9BF;box-shadow:0 14px 40px rgba(120,60,0,.16)}
+  .bar .sum .lbl{color:#9A6A3F}
+  .btn:disabled{background:linear-gradient(180deg,#E7B88A 0%,#DDA673 100%)}
+  .step{font-weight:800}
+  details.cat>summary .ct{font-weight:800}
+  .otherbtn{display:inline-flex;align-items:center;gap:6px;margin-top:4px;border:1.5px dashed #E0A86B;background:#FFF4E6;color:#7A3A05;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600}
+  .otherbtn b{color:#B4580A;text-decoration:underline;text-underline-offset:2px}
+  .otherbtn:hover{background:#FDEBD5;border-style:solid}
+  .letter{text-align:left;max-width:580px;margin:14px auto 0;color:var(--ink2);font-size:15px;line-height:1.65}
+  .letter p{margin:0 0 12px} .letter table{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 14px}
+  .letter th{background:#FCEBD7;text-align:left;padding:7px 10px;color:var(--ink)} .letter td{padding:7px 10px;border-bottom:1px solid #eee;vertical-align:top}
+  .letter .r{text-align:right} .letter .contact{margin-top:18px;padding:12px 14px;background:#F6F5F8;border-radius:10px;font-size:13px;color:#5E5163}
+  .letter .mailnote{margin-top:12px;font-size:13px;color:#2F7D4F;font-weight:600}
+  .refbox{display:block;margin:16px auto;padding:12px 16px;border:1.5px dashed #E0A86B;background:#FFF6EC;border-radius:12px;max-width:340px;color:#7A3A05;font-size:13px}
+  .refbox b{display:block;font-size:26px;letter-spacing:.04em;color:#2B1B2E;margin:2px 0}
+  .refbox small{display:block;color:#9A6A3F}
+  .skipbox{display:block;text-align:left;margin:0 auto 14px;padding:10px 14px;background:#FCEBEB;border:1px solid #F3C4C4;border-radius:10px;color:#8A1C1C;font-size:13px;max-width:460px}
+  .sab.done{border-color:#9ED3B0;background:linear-gradient(180deg,#F1FAF4,#fff)}
+  .sab.done.on{border-color:var(--kesar);background:#FFF6EC}
+  .donetag{position:absolute;top:8px;right:10px;font-size:11px;font-weight:700;color:#1E7A46;background:#E3F4EA;border-radius:99px;padding:2px 8px}
+  .dchip.donechip{background:#E3F4EA;border-color:#9ED3B0;color:#1E7A46;padding-right:9px}
+  .donepanel{background:#F1FAF4;border:1px solid #BFE3CC;border-radius:14px;padding:12px 16px;margin:0 0 14px;color:#14532D}
+  .donepanel summary{cursor:pointer;font-size:14px} .donepanel ul{margin:10px 0 6px;padding-left:18px;columns:2;column-gap:28px;font-size:13.5px}
+  .donepanel li{margin:2px 0;break-inside:avoid} .donepanel li span{color:#1E7A46;font-weight:700}
+  .donepanel .dfoot{font-size:12.5px;color:#3F6B50}
+  @media(max-width:640px){.donepanel ul{columns:1}}
+  .mnote{background:#FFF4E6;border:1.5px solid #E0A86B;border-radius:14px;padding:12px 16px;margin:0 0 14px;color:#7A3A05;font-size:14px}
+  .mnote.shake{animation:mshake .35s}
+  @keyframes mshake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  @media(prefers-reduced-motion:reduce){.mnote.shake{animation:none}}
+  .chip:disabled{opacity:.4;cursor:not-allowed}
+  #stateChips .chip{min-width:64px;justify-content:center}
+  .swap{position:fixed;inset:0;z-index:50;background:rgba(43,27,46,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+  .swapbox{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+  .swapt{font-weight:800;font-size:18px;color:#2B1B2E;margin-bottom:8px}
+  .swapbox p{margin:0 0 18px;color:#4B4150;font-size:14.5px;line-height:1.5}
+  .swapb{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .formhead{background:#fff;border-bottom:1px solid var(--line)}
+  .formhead img{display:block;width:100%;max-width:900px;height:auto;margin:0 auto}
+  .pickrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+  .pickrow label{display:block;font-weight:800;font-size:15px;color:var(--ink);margin-bottom:6px}
+  .pickrow select{width:100%;font-size:15.5px;padding:12px 14px;border-radius:12px}
+  .pickrow select:disabled{opacity:.55}
+  @media(max-width:560px){.pickrow{grid-template-columns:1fr}}
+  .sab .evn{font-size:14.5px;line-height:1.3;color:#8A4307;font-weight:800;letter-spacing:-.005em;margin-bottom:6px}
+  .sab.on .evn{color:#7A3505}
+  .sab .p{color:#2B1B2E;font-weight:600}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="k" id="orgName">BAPS Swaminarayan Sanstha New Zealand</div>
+  <h1>Jholi Seva <span id="yrLabel"></span></h1>
+  <div class="where" id="whereLabel"></div>
+  
+</header>
+<div class="formhead"><img id="formHeadImg" src="img/jholi-header.jpg" srcset="img/jholi-header-sm.jpg 812w, img/jholi-header.jpg 1623w" sizes="(max-width: 900px) 100vw, 900px"
+  alt="Uttarayan Dān-Punya Parva — Makarsankranti: the festival of filling the jholi. Inspired by Mahant Swami Mahārāj." width="1623" height="737"></div>
+
+<div class="wrap" id="pick">
+  <div id="loading"><div class="spin"></div></div>
+  <div id="picker" class="hidden">
+    <div class="pickrow">
+      <div class="fld"><label for="stateSel">State</label><select id="stateSel" onchange="pickState(this.value)"></select></div>
+      <div class="fld" id="centreStep"><label for="centreSel" id="centreLbl">Mandir</label><select id="centreSel" onchange="if(this.value)pickCentre(this.value)" disabled></select></div>
+    </div>
+  </div>
+  <div id="main" class="hidden">
+    <div id="yearRow" class="hidden"><div class="step">Year</div><div class="chips" id="yearChips"></div></div>
+    <div class="step">Choose your sevā</div>
+    <div class="jump" id="jump"></div>
+    <div id="mandirNote" class="mnote hidden"></div>
+    <div id="donePanel"></div>
+    <div id="months"></div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="details">
+  <div class="step"><button class="linkbtn" style="padding:0" onclick="back()">← Back to sevā</button></div>
+  <div class="card" style="margin-bottom:16px">
+    <div style="font-family:var(--serif);font-weight:600;font-size:18px;margin-bottom:4px">Your sevā</div>
+    
+    <table><thead><tr><th>Sevā</th><th class="r">Amount</th><th></th></tr></thead><tbody id="review"></tbody></table>
+  </div>
+  <div class="card">
+    <div style="font-weight:800;color:var(--navy);margin-bottom:12px">Your details</div>
+    <div id="formErr" class="err hidden"></div>
+    <div class="fld"><label>Full name *</label><input id="d_name" autocomplete="name" oninput="nmPreview()"></div>
+    <div class="fld names"><label>Name(s) to announce in the sabha <span class="hint">· up to two names</span></label>
+      <div id="nameRows"></div>
+      <button class="linkbtn" id="nmAddBtn" style="padding:0" onclick="nmAdd()">+ Add another name</button>
+      <div class="hint" id="nmPreview" style="margin-top:8px"></div>
+    </div>
+    <div class="f2">
+      <div class="fld"><label>Mobile</label><input id="d_mobile" type="tel" autocomplete="tel" placeholder="04xx xxx xxx"></div>
+      <div class="fld"><label>Email</label><input id="d_email" type="email" autocomplete="email"></div>
+    </div>
+    <div class="fld"><label>Note for the team <span class="hint">· optional</span></label><input id="d_notes"></div>
+    <input class="trap" id="d_website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="hint" style="margin:0 0 14px">Please give at least an email or a mobile so the team can reach you. You'll receive a confirmation email. The accounts team will share how to make your contribution.</p>
+    <button class="btn" id="submitBtn" style="width:100%" onclick="submitCommit()">Confirm my sevā</button>
+  </div>
+</div>
+
+<div class="wrap hidden" id="thanks">
+  <div class="done card" style="margin-top:26px">
+    <div class="tick">✓</div>
+    <h2 style="margin:0 0 6px;color:var(--navy)">With heartfelt thanks!</h2>
+    <div id="thanksMsg" class="letter"></div>
+    <button class="btn ghost" style="margin-top:18px" onclick="location.reload()">Sponsor more sabhas</button>
+  </div>
+</div>
+
+<div class="swap hidden" id="swap" role="dialog" aria-modal="true" aria-labelledby="swapT"><div class="swapbox">
+  <div class="swapt" id="swapT">Change mandir?</div>
+  <p id="swapMsg"></p>
+  <div class="swapb"><button class="btn ghost" id="swapNo">Keep my selection</button><button class="btn" id="swapYes">Clear and change</button></div>
+</div></div>
+
+<div class="bar hidden" id="bar">
+  <div class="in">
+    <div class="sum"><span class="lbl">Total sevā</span><b id="selN">$0</b><span id="selT">Tick the sevā you would like to offer</span></div>
+    <button class="btn" id="contBtn" onclick="toDetails()" disabled>Continue</button>
+  </div>
+</div>
+
+<script>
+/* Same Supabase project as the Hub (index.html). The anon key is public by design. */
+const SUPABASE_URL = window.PORTAL.SUPABASE_URL;
+const SUPABASE_ANON_KEY = window.PORTAL.SUPABASE_ANON_KEY;
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* The donor chooses their state, then a mandir in that state. A link with ?c=CODE opens that mandir directly.
+   Without ?c=, the visitor's approximate location (/api/geo on Vercel, from their IP address) picks the nearest
+   mandir within NEARBY_KM, or failing that just their state. The donor can always change either dropdown.
+   Centres set to "not listed" on the Centres page only open through their own ?c= link.
+   One form covers one mandir: changing mandir with sevā already ticked asks to clear them first. */
+const STATES=['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
+/* Two donor links share this page: the main link (mandirs, Type A/B/C) and the mandal link — /mandal or ?mode=dt —
+   for Para Sabhas and Regional Sabhas (Type D & T), which shows only mandals and their own sevā list. */
+/* A third link, /nz or ?mode=nz, is for New Zealand mandirs: one mandir list (no state step) and the NZ sevā list.
+   The main link shows Australian mandirs only. */
+const MODE = 'NZ';   // this copy is the New Zealand form only
+const PLACE = MODE==='DT' ? 'mandal' : 'mandir';
+const el=id=>document.getElementById(id);
+const esc=s=>(s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const money=n=>(typeof MODE!=='undefined'&&MODE==='NZ'?'NZ$':'$')+Number(n||0).toLocaleString('en-NZ',{maximumFractionDigits:2});
+const fmtD=d=>new Date(d+'T00:00:00').toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short'});
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const Q=new URLSearchParams(location.search);
+{ const m=/^\/nz\/([a-z]{2,4})\/?$/i.exec(location.pathname); if(m&&!Q.get('c')) Q.set('c',m[1]); }   // /nz/AKL opens Auckland, like /nz?c=AKL
+
+let CENTRES=[], SHOWN=[], SAB={}, CUR=null, YEAR=null; const SEL=new Map();
+const cByCode=code=>CENTRES.find(c=>c.code===code)||{};
+
+let STATE=null;
+const NEARBY_KM=150;
+function km(a1,o1,a2,o2){const R=6371,r=x=>x*Math.PI/180,dA=r(a2-a1),dO=r(o2-o1);
+  const h=Math.sin(dA/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(dO/2)**2; return 2*R*Math.asin(Math.sqrt(h));}
+async function geo(){
+  try{ const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),2500);
+    const r=await fetch('/api/geo',{signal:ctl.signal,cache:'no-store'}); clearTimeout(t);
+    if(!r.ok) return null; const g=await r.json(); return g&&(g.lat!=null||g.region)?g:null; }catch(e){ return null; }
+}
+/* the state from the device's own time zone — more reliable than IP location, which mobile and some home
+   internet providers often place in another city (e.g. a Sydney phone showing as Melbourne) */
+function tzState(){
+  let z=''; try{ z=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
+  const M={'Australia/Sydney':'NSW','Australia/NSW':'NSW','Australia/Broken_Hill':'NSW','Australia/Lord_Howe':'NSW','Australia/Canberra':'ACT','Australia/ACT':'ACT',
+    'Australia/Melbourne':'VIC','Australia/Victoria':'VIC','Australia/Brisbane':'QLD','Australia/Lindeman':'QLD','Australia/Queensland':'QLD',
+    'Australia/Perth':'WA','Australia/West':'WA','Australia/Eucla':'WA','Australia/Adelaide':'SA','Australia/South':'SA',
+    'Australia/Hobart':'TAS','Australia/Currie':'TAS','Australia/Tasmania':'TAS','Australia/Darwin':'NT','Australia/North':'NT'};
+  return M[z]||null;
+}
+/* nearest listed mandir (one with sevā open, if any are close) — or just the visitor's state.
+   The device time zone wins: IP location is only used for the nearest mandir when it agrees with it. */
+function fromGeo(g){
+  if(MODE!=='NZ'){ const tz=tzState(), has=st=>CENTRES.some(c=>c.state===st&&c.listed&&c.has_open!==false);
+    // Sydney time is also Canberra's; IP or nearest mandir may still say ACT, so treat NSW/ACT as one for this check
+    const same=(a,b)=>a===b||(['NSW','ACT'].includes(a)&&['NSW','ACT'].includes(b));
+    if(tz){ const r=fromIp(g); if(r&&same(r.state,tz)) return r; return has(tz)?{state:tz,code:null}:(tz==='ACT'&&has('NSW')?{state:'NSW',code:null}:null); } }
+  return fromIp(g);
+}
+function fromIp(g){
+  if(!g||(g.country&&g.country!==(MODE==='NZ'?'NZ':'AU'))) return null;
+  if(g.lat!=null&&g.lng!=null){
+    const d=CENTRES.filter(c=>c.listed&&c.has_open!==false&&c.lat!=null&&c.lng!=null).map(c=>({c,d:km(g.lat,g.lng,c.lat,c.lng)})).filter(x=>x.d<=NEARBY_KM).sort((a,b)=>a.d-b.d);
+    const best=d[0];
+    if(best) return {state:best.c.state,code:best.c.code};
+  }
+  const st=String(g.region||'').toUpperCase();
+  return STATES.includes(st)&&CENTRES.some(c=>c.state===st&&c.listed&&c.has_open!==false)?{state:st,code:null}:null;
+}
+function applyMode(){
+  if(MODE==='NZ'){ document.title='Jholi Seva — Sabha Sponsorship · BAPS New Zealand';
+    el('orgName').textContent='BAPS Swaminarayan Sanstha New Zealand';
+    el('stateSel').closest('.fld').classList.add('hidden'); return; }
+  if(MODE!=='DT') return;
+  document.title='Jholi Seva — Mandal Sabha Sponsorship · BAPS New Zealand';
+  el('centreLbl').textContent='Mandal'; el('swapT').textContent='Change mandal?';
+  const im=el('formHeadImg'); im.src='img/jholi-header-dt.jpg'; im.srcset='img/jholi-header-dt-sm.jpg 812w, img/jholi-header-dt.jpg 1623w'; im.width=1623; im.height=330;
+}
+async function load(){
+  applyMode();
+  const {data,error}=await sb.rpc(MODE==='DT'?'zs_public_mandals':'zs_public_centres');
+  el('loading').classList.add('hidden');
+  if(error){ el('pick').innerHTML='<div class="empty card" style="margin-top:26px">Sorry — the sabha list could not be loaded. Please try again later.</div>'; return; }
+  CENTRES=(data||[]).filter(c=>MODE==='DT'||(c.country||'AU')===(MODE==='NZ'?'NZ':'AU'));
+  if(MODE==='NZ'){ CENTRES=CENTRES.map(c=>({...c,state:'NZ'})); STATE='NZ'; }
+  if(!CENTRES.some(c=>c.has_open!==false)&&!CENTRES.some(c=>c.code===(Q.get('c')||'').toUpperCase())){ el('pick').innerHTML='<div class="empty card" style="margin-top:26px">No sabhas are open for sponsorship right now. Please check back soon.</div>'; return; }
+  el('picker').classList.remove('hidden');
+  let last=''; try{ last=sessionStorage.getItem('jholi_last')||''; }catch(e){}   // after "Sponsor more sabhas", reopen the same mandir
+  const want=(Q.get('c')||last).toUpperCase(), c=CENTRES.find(x=>x.code===want);
+  if(c){ STATE=c.state||null; SHOWN=[c.code]; drawPicker(); await select(c.code); return; }
+  if(MODE==='NZ'){ drawPicker(); const L=centresIn('NZ'); if(L.length===1){ await select(L[0].code); return; }
+    const near=fromGeo(await geo()); if(near&&near.code&&!SEL.size){ await select(near.code); } return; }
+  drawPicker();
+  const near=fromGeo(await geo());
+  if(near&&!STATE&&!SEL.size){ STATE=near.state; if(near.code){ drawPicker(); await select(near.code); return; } drawPicker(); }
+}
+const centresIn=st=>CENTRES.filter(c=>c.state===st&&((c.listed&&c.has_open!==false)||SHOWN.includes(c.code))).sort((a,b)=>a.name.localeCompare(b.name));
+const STATE_NAMES={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'Australian Capital Territory',NT:'Northern Territory'};
+function drawPicker(){
+  el('stateSel').innerHTML=`<option value="" ${STATE?'':'selected'} disabled>Select your state…</option>`+STATES.filter(st=>centresIn(st).length||st===STATE).map(st=>`<option value="${st}" ${st===STATE?'selected':''}>${st}</option>`).join('');
+  const L=STATE?centresIn(STATE):[], cs=el('centreSel');
+  cs.disabled=!STATE;
+  cs.innerHTML=`<option value="" ${CUR&&L.some(c=>c.code===CUR)?'':'selected'} disabled>${STATE?`Select your ${PLACE}…`:'Choose a state first'}</option>`+L.map(c=>{const n=[...SEL.values()].filter(x=>x.centre_code===c.code).length;
+    return `<option value="${esc(c.code)}" ${c.code===CUR?'selected':''}>${esc(c.name)}${n?` (${n} selected)`:''}</option>`;}).join('');
+}
+function pickState(st){
+  if(st===STATE) return;
+  const go=()=>{ STATE=st; const L=centresIn(st); if(L.length===1){ pickCentre(L[0].code,true); return; }
+    CUR=null; el('main').classList.add('hidden'); el('bar').classList.add('hidden'); drawPicker(); };
+  if(SEL.size&&basketCentre()&&cByCode(basketCentre()).state!==st) confirmSwap(null,go); else go();
+}
+function pickCentre(code,force){
+  if(code===CUR&&!force) return;
+  if(SEL.size&&basketCentre()!==code&&!force) return confirmSwap(code,()=>{ select(code); });
+  select(code);
+}
+/* asks before clearing ticked sevā at the current mandir */
+function confirmSwap(code,then){
+  const b=basketCentre(), items=[...SEL.values()], tot=items.reduce((a,x)=>a+Number(x.price||0),0);
+  el('swapMsg').innerHTML=`You have <b>${items.length} sevā</b> (${money(tot)}) selected at <b>${esc(cByCode(b).name||b)}</b>. One form covers one ${PLACE}, so changing ${code?'to <b>'+esc(cByCode(code).name||code)+'</b>':'state'} will clear them.<br><br>To keep them, choose <b>Keep my selection</b>, confirm this form, then use <b>Sponsor more sabhas</b> for the other mandir.`;
+  const box=el('swap'); box.classList.remove('hidden');
+  el('swapNo').onclick=()=>{ box.classList.add('hidden'); drawPicker(); };
+  el('swapYes').onclick=()=>{ box.classList.add('hidden'); SEL.clear(); then(); };
+  el('swapYes').focus();
+}
+async function select(code){
+  if(!SAB[code]){
+    el('months').innerHTML='<div class="spin"></div>';
+    const {data,error}=await sb.rpc(MODE==='DT'?'zs_public_mandal_sabhas':'zs_public_sabhas',{p_code:code});
+    SAB[code]=error?[]:(data||[]);
+  }
+  CUR=code; STATE=cByCode(code).state||STATE; if(!SHOWN.includes(code)) SHOWN.push(code);
+  YEAR=busiestYear(); el('main').classList.remove('hidden'); el('bar').classList.remove('hidden'); render();
+}
+const list=()=>SAB[CUR]||[];
+const CATS=[['mahotsav','Mahotsav sabhā sevā','Major festival sabhās'],['utsav','Utsav sabhā sevā','Festival sabhās through the year'],
+  ['ravi_sabha','Ravi sabhā sevā','Weekly Sunday sabhās — choose as many as you wish'],['tithi_sabha','Tithi sabhā sevā','Sabhās held on the day of the tithi'],
+  ['tithi_thal','Tithi thāl sevā','Thāl offered on the actual day of the tithi'],
+  ['mahila_samaiya','Mahilā mandal samaiyā sevā','Mahilā samaiyās through the year'],
+  ['abhishek','Shri Neelkanth Varni Mahārāj abhishek sevā','Abhishek offered through the whole year'],
+  ['mahapuja','Mahāpujā sevā','Mahāpujā at the mandir'],['annual_thal','Annual thāl sevā','Thāl offered to Thākorji every day for the year'],
+  ['thal_day','Thākorji thāl sevā','Thāl for one day — choose your date(s)'],['haar','Thākorji hār sevā','A hār for Thākorji on a Sunday — choose your Sunday(s)'],['hindola','Hindolā sevā','A week of Hindolā darshan'],
+  ['special_sabha','Special occasion sabhā sevā','Choose your date — not Mahotsav or Utsav days'],['other','Other sevā','']];
+if(MODE!=='NZ') CATS.splice(CATS.findIndex(c=>c[0]==='tithi_thal'),1);   // Tithi thāl sevā is offered in New Zealand only
+const catOf=s=>s.category||'other';
+const years=()=>[...new Set(list().map(s=>s.year))].sort();
+/* open on the year with the most sevas still available (e.g. next year's campaign in December) */
+const busiestYear=()=>{const n={}; list().forEach(s=>n[s.year]=(n[s.year]||0)+1); const y=Object.keys(n).sort((a,b)=>n[b]-n[a]||a-b)[0]; return y?+y:new Date().getFullYear();};
+const ym=s=>s.sabha_date.slice(0,7);
+function dText(s,date){
+  if(s.date_mode==='annual') return s.category==='other'?'Any time in '+s.year:'For the whole year';
+  if(s.date_mode==='tba') return MODE==='DT'?'':'Date to be announced';
+  const d=date||s.sabha_date; if(!d) return '';
+  const o={weekday:'short',day:'numeric',month:'short'}; if(+d.slice(0,4)!==s.year) o.year='numeric';
+  return new Date(d+'T00:00:00').toLocaleDateString('en-NZ',o);
+}
+const keyOf=(s,date)=>s.id+(date?'|'+date:'');
+function priceNote(items){ const ps=[...new Set(items.map(s=>+s.price))]; return ps.length===1?money(ps[0])+(items[0].date_mode==='pick'?' a day':(items.length>1?' each':'')):'from '+money(Math.min(...ps)); }
+/* sevā already confirmed from this device (kept in the browser only) */
+const DONE_KEY='jholi_done_v1';
+try{ sessionStorage.removeItem('jholi_me'); }catch(e){}
+let DONE=[]; try{ DONE=JSON.parse(localStorage.getItem(DONE_KEY)||'[]'); }catch(e){ DONE=[]; }
+const doneCount=id=>DONE.filter(x=>x.id===id).length;
+function doneSave(){ try{ localStorage.setItem(DONE_KEY,JSON.stringify(DONE.slice(-300))); }catch(e){} }
+function doneClear(){ if(!confirm('Clear the list of sevā sponsored from this device? (Your sevā stays recorded with the mandir.)')) return; DONE=[]; doneSave(); render(); }
+/* one mandir per form */
+const basketCentre=()=>{ const f=[...SEL.values()][0]; return f?f.centre_code:null; };
+function okCentre(s){ const b=basketCentre(); if(!b||b===s.centre_code) return true;
+  const n=el('mandirNote'); if(n){ n.classList.remove('hidden'); n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); n.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+  return false; }
+function card(s){
+  const on=SEL.has(s.id), dn=doneCount(s.id);
+  return `<button class="sab ${on?'on':''} ${dn?'done':''}" onclick="toggle('${s.id}')"><span class="box"></span>${dn?`<span class="donetag">✓ Sponsored${dn>1?' ×'+dn:''}</span>`:''}
+    <div class="${s.date_mode==='fixed'?'d':(MODE==='DT'?'ev evn':'d')}">${s.date_mode==='fixed'?esc(dText(s)):esc(s.title)}</div>
+    ${s.date_mode==='fixed'?`<div class="ev">${esc(s.title)}</div>${s.start_time?`<div class="t">${esc(s.start_time)}</div>`:''}`:`<div class="t">${esc(dText(s))}</div>`}<div class="p">${money(s.price)}</div></button>`;
+}
+let OPEN=new Set(['mahotsav','utsav']);
+function render(){
+  drawPicker();
+  el('whereLabel').textContent=CUR?(MODE==='DT'?(cByCode(CUR).name||'')+' Mandal · BAPS '+(cByCode(CUR).seva_centre||''):'BAPS Shri Swaminarayan Mandir, '+(cByCode(CUR).name||'')):'';
+  const ys=years(); if(!ys.includes(YEAR)) YEAR=ys[0];
+  el('yearRow').classList.toggle('hidden',ys.length<2);
+  el('yearChips').innerHTML=ys.map(y=>`<button class="chip ${y===YEAR?'on':''}" onclick="YEAR=${y};render()">${y}</button>`).join('');
+  el('yrLabel').textContent=YEAR||'';
+  const rows=list().filter(s=>s.year===YEAR);
+  const present=CATS.filter(([k])=>rows.some(s=>catOf(s)===k));
+  el('jump').innerHTML=present.length>1?present.map(([k,t])=>`<a href="#cat-${k}" onclick="event.preventDefault();OPEN.add('${k}');render();document.getElementById('cat-${k}')?.scrollIntoView({behavior:'smooth'})">${t.replace(' sevā','')}</a>`).join(''):'';
+  el('months').innerHTML=present.map(([k,t,sub])=>{
+    const items=rows.filter(s=>catOf(s)===k).sort((a,b)=>(a.sort_order-b.sort_order)||a.sabha_date.localeCompare(b.sabha_date));
+    const nSel=[...SEL.values()].filter(x=>x.centre_code===CUR&&catOf(x)===k).length;
+    let inner='';
+    const pickHTML=L=>L.map(s=>{const chosen=[...SEL.values()].filter(x=>x.id===s.id);
+        return `<div class="pick"><div style="font-weight:700;margin-bottom:6px">${esc(s.title)} · ${money(s.price)} a day</div>
+          <div class="row">${s.category==='haar'?sundaySel(s,chosen):`<input type="date" id="pd_${s.id}" min="${new Date().toISOString().slice(0,10)}" max="${s.year+1}-01-31">`}<button class="btn ghost" style="padding:9px 14px" onclick="addDate('${s.id}')">Add date</button></div>
+          ${DONE.filter(x=>x.id===s.id&&x.seva_date).length?`<div class="dchips">${DONE.filter(x=>x.id===s.id&&x.seva_date).map(x=>`<span class="dchip donechip">✓ ${esc(dText(s,x.seva_date))}</span>`).join('')}</div>`:''}
+          <div class="dchips">${chosen.map(x=>`<span class="dchip">${esc(dText(s,x.seva_date))}<button aria-label="Remove" onclick="SEL.delete('${x.key}');render()">×</button></span>`).join('')}</div></div>`;}).join('');
+    const picks=items.filter(s=>s.date_mode==='pick'), cards=items.filter(s=>s.date_mode!=='pick');
+    if(k==='thal_day'||!cards.length){
+      inner=pickHTML(items);
+    } else if(k==='ravi_sabha'){
+      const byM={}; items.forEach(s=>(byM[ym(s)]=byM[ym(s)]||[]).push(s));
+      inner=Object.keys(byM).sort().map(m=>{const all=byM[m].every(s=>SEL.has(s.id));
+        return `<div class="mlabel" style="display:flex;justify-content:space-between">${MONTHS[+m.slice(5,7)-1]} ${m.slice(0,4)}
+          <button class="linkbtn" onclick="toggleSet('${m}')">${all?'Clear month':'Select month'}</button></div><div class="grid">${byM[m].map(card).join('')}</div>`;}).join('');
+    } else inner=`<div class="grid">${cards.map(card).join('')}</div>`+(picks.length?`<div style="margin-top:10px">${pickHTML(picks)}</div>`:'');
+    if(k!=='thal_day'&&cards.length>1){ const all=cards.every(s=>SEL.has(s.id));
+      inner=`<div class="mlabel" style="display:flex;justify-content:flex-end;gap:14px;padding-bottom:0"><button class="linkbtn" onclick="catSet('${k}',true)" ${all?'disabled style="opacity:.45"':''}>Select all</button><button class="linkbtn" onclick="catSet('${k}',false)" ${items.some(s=>SEL.has(s.id))?'':'disabled style="opacity:.45"'}>Deselect all</button></div>`+inner; }
+    return `<details class="cat" id="cat-${k}" ${OPEN.has(k)||nSel?'open':''} ontoggle="this.open?OPEN.add('${k}'):OPEN.delete('${k}')">
+      <summary><div><div class="ct">${t}${nSel?` <span class="badge">${nSel} selected</span>`:''}</div><div class="cs">${sub}</div></div><div class="cp">${priceNote(items)}</div></summary>${inner}</details>`;}).join('')
+    ||`<div class="empty card">Sevā for ${esc(cByCode(CUR).name||'this '+PLACE)} is not open yet — please check back soon, or speak to your ${PLACE} coordinator.</div>`;
+  const mine=DONE.filter(x=>x.centre_code===CUR&&x.year===YEAR);
+  el('donePanel').innerHTML=mine.length?`<details class="donepanel"><summary><b>✓ Already sponsored from this device</b> · ${mine.length} sevā at ${esc(cByCode(CUR).name||CUR)}</summary>
+    <ul>${mine.map(x=>`<li><span>${esc(x.when)}</span> ${esc(x.title)}</li>`).join('')}</ul>
+    <div class="dfoot">You may sponsor any of these again. <button class="linkbtn" onclick="doneClear()">Clear this list</button></div></details>`:'';
+  updateBar();
+}
+function toggle(id){const s=list().find(x=>x.id===id); if(SEL.has(id)) SEL.delete(id); else { if(!okCentre(s)) return; SEL.set(id,{...s,key:id}); } render();}
+function catSet(k,on){ const L=list().filter(s=>s.year===YEAR&&catOf(s)===k&&s.date_mode!=='pick'); if(on&&L[0]&&!okCentre(L[0])) return; L.forEach(s=>on?SEL.set(s.id,{...s,key:s.id}):SEL.delete(s.id)); OPEN.add(k); render(); }
+function toggleSet(m){
+  const l=list().filter(s=>s.year===YEAR&&catOf(s)==='ravi_sabha'&&ym(s)===m);
+  const all=l.every(s=>SEL.has(s.id)); if(!all&&l[0]&&!okCentre(l[0])) return; l.forEach(s=>all?SEL.delete(s.id):SEL.set(s.id,{...s,key:s.id})); render();
+}
+/* Thākorji hār: Sundays only — a list of the year's remaining Sundays instead of a calendar */
+function sundaySel(s,chosen){
+  const taken=new Set(chosen.map(x=>x.seva_date)), out=[], t=new Date(); t.setHours(0,0,0,0);
+  const d=new Date(s.year,0,1); while(d.getDay()!==0) d.setDate(d.getDate()+1);
+  for(;d.getFullYear()===s.year;d.setDate(d.getDate()+7)){ if(d<t) continue;
+    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(!taken.has(iso)) out.push(`<option value="${iso}">${d.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</option>`); }
+  return `<select id="pd_${s.id}" style="max-width:220px"><option value="">Choose a Sunday…</option>${out.join('')}</select>`;
+}
+function addDate(id){
+  const s=list().find(x=>x.id===id), d=el('pd_'+id).value;
+  if(!d){ el('pd_'+id).focus(); return; }
+  if(!okCentre(s)) return; const k=keyOf(s,d); SEL.set(k,{...s,key:k,seva_date:d}); OPEN.add(catOf(s)); render();
+}
+function updateBar(){
+  const n=SEL.size, t=[...SEL.values()].reduce((a,s)=>a+Number(s.price||0),0);
+  el('selN').textContent=money(t); el('selT').textContent=n?n+(n===1?' sevā selected':' sevās selected'):'Tick the sevā you would like to offer';
+  el('bar').classList.toggle('has',n>0);
+  el('contBtn').disabled=!n;
+}
+function toDetails(){
+  if(!SEL.size)return;
+  // never pre-fill from an earlier submission: on a shared mandir device that would be someone else's details
+  renderReview(); if(!el('nameRows').children.length) nmRender();
+  nmPreview(); el('pick').classList.add('hidden'); el('details').classList.remove('hidden');
+  el('bar').classList.add('hidden'); window.scrollTo(0,0);
+}
+function back(){el('details').classList.add('hidden');el('pick').classList.remove('hidden');el('bar').classList.remove('hidden');render();}
+const sortSel=()=>[...SEL.values()].sort((a,b)=>(CATS.findIndex(c=>c[0]===catOf(a))-CATS.findIndex(c=>c[0]===catOf(b)))||String(a.seva_date||a.sabha_date).localeCompare(String(b.seva_date||b.sabha_date)));
+function renderReview(){
+  const rows=sortSel(); const t=rows.reduce((a,s)=>a+Number(s.price||0),0);
+  el('review').innerHTML=rows.map(s=>`<tr><td><div style="font-weight:700">${esc(s.date_mode==='fixed'||s.date_mode==='pick'?dText(s,s.seva_date):s.title)}</div>
+      <div style="font-size:13.5px">${s.date_mode==='fixed'||s.date_mode==='pick'?`<span style="font-weight:700;color:#8A4307">${esc(s.title)}</span>`:`<span class="hint">${esc(dText(s))}</span>`}<span class="hint"> · ${esc(s.centre)}</span></div>
+      <input class="occ" placeholder="On the occasion of (optional)" value="${esc(s.occasion||'')}" oninput="SEL.get('${s.key}').occasion=this.value"></td>
+    <td class="r" style="vertical-align:top">${money(s.price)}</td>
+    <td class="r" style="vertical-align:top"><button class="x" title="Remove" onclick="SEL.delete('${s.key}');SEL.size?renderReview():back()">×</button></td></tr>`).join('')
+    +`<tr class="grand"><td>Total sevā<div class="hint" style="font-weight:500">${rows.length} item${rows.length>1?'s':''}</div></td><td class="r">${money(t)}</td><td></td></tr>`;
+}
+/* names to announce: [{t:title, n:name}] — title left for the donor to choose */
+const TITLES=['Mr','Mrs','Ms','Miss','Master','Dr'];
+let NM=[{t:'',n:''}];
+function nmRender(){
+  el('nameRows').innerHTML=NM.map((x,i)=>`<div class="nrow">
+    <select aria-label="Title" onchange="NM[${i}].t=this.value;nmPreview()"><option value="">Title</option>${TITLES.map(t=>`<option ${t===x.t?'selected':''}>${t}</option>`).join('')}</select>
+    <input aria-label="Name" placeholder="Name" value="${esc(x.n)}" oninput="NM[${i}].n=this.value;nmPreview()">
+    <button type="button" class="x" aria-label="Remove name" title="Remove" onclick="NM.splice(${i},1);if(!NM.length)NM.push({t:'',n:''});nmRender();nmPreview()">×</button></div>`).join('');
+  const b=el('nmAddBtn'); if(b) b.classList.toggle('hidden',NM.length>=NM_MAX);
+}
+const NM_MAX=2;
+function nmAdd(){ if(NM.length>=NM_MAX) return; NM.push({t:'',n:''}); nmRender(); nmPreview(); el('nameRows').lastElementChild.querySelector('input').focus(); }
+function nmText(){
+  const a=NM.filter(x=>x.n.trim()).map(x=>(x.t?x.t+' ':'')+x.n.trim());
+  return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' & '+a[a.length-1];
+}
+function nmPreview(){ const t=nmText(); el('nmPreview').innerHTML=t?`Will be announced as: <b style="color:var(--ink)">${esc(t)}</b>`:'If you leave this blank, no name will be announced for now — you can let your local Accounts team know the name(s) later.'; }
+function showErr(m){const e=el('formErr');e.textContent=m;e.classList.remove('hidden');e.scrollIntoView({block:'center'});}
+
+async function submitCommit(){
+  el('formErr').classList.add('hidden');
+  const firstSel=[...SEL.values()][0]||{};
+  const p={full_name:el('d_name').value.trim(),display_name:nmText(),
+    mobile:el('d_mobile').value.trim(),email:el('d_email').value.trim(),
+    home_centre_id:String((list()[0]||firstSel).centre_id||''),notes:el('d_notes').value.trim(),website:el('d_website').value,
+    items:[...SEL.values()].map(x=>({id:x.id,seva_date:x.seva_date||null,occasion:(x.occasion||'').trim()||null}))};
+  if(!p.full_name) return showErr('Please enter your name.');
+  if(!p.email&&!p.mobile) return showErr('Please enter an email or a mobile number.');
+  if(p.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return showErr('Please check your email address.');
+  const b=el('submitBtn'); b.disabled=true; b.textContent='Saving…';
+  const {data,error}=await sb.rpc('zs_public_commit',{p});
+  if(error){b.disabled=false;b.textContent='Confirm my sevā';return showErr(error.message||'Something went wrong. Please try again.');}
+  if(p.email){
+    fetch(SUPABASE_URL+'/functions/v1/send-email',{method:'POST',headers:{'Content-Type':'application/json',
+      Authorization:'Bearer '+SUPABASE_ANON_KEY,apikey:SUPABASE_ANON_KEY},
+      body:JSON.stringify({mode:'zs_confirm',submission_id:data.submission_id,token:data.token})}).catch(()=>{});
+  }
+  const sk=data.skipped||[];
+  (data.recorded||[]).forEach(r=>{ const x=[...SEL.values()].find(v=>v.id===r.id&&(v.seva_date||null)===(r.seva_date||null))||[...SEL.values()].find(v=>v.id===r.id); if(!x) return;
+    DONE.push({id:r.id,seva_date:r.seva_date||null,title:x.title,when:x.date_mode==='fixed'||x.date_mode==='pick'?dText(x,r.seva_date||undefined):dText(x),centre_code:x.centre_code,year:x.year,at:new Date().toISOString()}); });
+  doneSave();
+  try{ sessionStorage.setItem('jholi_last',CUR||''); }catch(e){}
+  try{ sessionStorage.removeItem('jholi_me'); }catch(e){}
+  /* the same message as the confirmation email */
+  const recd=(data.recorded||[]).map(r=>{ const x=[...SEL.values()].find(v=>v.id===r.id&&(v.seva_date||null)===(r.seva_date||null))||[...SEL.values()].find(v=>v.id===r.id)||{};
+      return {d:r.seva_date||(x.date_mode==='fixed'?x.sabha_date:null),annual:x.date_mode==='annual'?x.year:null,when:x.date_mode==='fixed'||x.date_mode==='pick'?dText(x,r.seva_date||undefined):dText(x),title:x.title||'',occ:x.occasion||'',centre:(cByCode(x.centre_code)||{}).name||'',price:+x.price||0}; });
+  const code=(recd.length?[...SEL.values()][0].centre_code:CUR)||CUR, cname=(cByCode(code)||{}).name||'';
+  const mandir=MODE==='DT'?cname+' Mandal · BAPS '+((cByCode(code)||{}).seva_centre||''):'BAPS Shri Swaminarayan Mandir, '+cname.replace(/\s+Mandir$/i,'');
+  const PR='Pujya Santo have prayed to Bhagwan Shri Swaminarayan, Param Pujya Pramukh Swami Maharaj and Pragat Guruhari Param Pujya Mahant Swami Maharaj';
+  el('thanksMsg').innerHTML=`<p>Jai Swaminarayan 🙏</p>
+    <p>Thank you so much for your Jholi Seva. Your kindness and devotion mean a great deal to us, and it is a joy to confirm the seva you have so generously offered:</p>
+    <table><tr><th>Date</th><th>Mandir</th><th>Seva</th><th class="r">Amount</th></tr>${recd.map(r=>`<tr><td>${esc(r.when)}</td><td>${esc(r.centre)}</td><td>${esc(r.title)}${r.occ?`<br><small style="color:#8C8392">On the occasion of ${esc(r.occ)}</small>`:''}</td><td class="r">${money(r.price)}</td></tr>`).join('')}
+      <tr><td colspan="3"><b>Total</b></td><td class="r"><b>${money(data.total)}</b></td></tr></table>`+
+    (data.ref?`<span class="refbox">Your donor reference<b>${esc(data.ref)}</b><small>Please quote it when you make your contribution.</small></span>`:'')+
+    (sk.length?`<span class="skipbox"><b>${sk.length} item${sk.length>1?'s were':' was'} not recorded:</b>${sk.map(x=>`<br>• ${esc(x.title)}${x.date?' ('+esc(new Date(x.date+'T00:00').toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'}))+')':''} — ${esc(x.reason)}`).join('')}<br>Please go back and choose another sevā if you wish.</span>`:'')+
+    `<p>It would be our great joy to welcome you, together with your family and friends, to ${(()=>{const p=recd.map(r=>'the '+esc(r.title||'sabha')+(r.d?' on '+new Date(r.d+'T00:00:00').toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):r.annual?' during '+r.annual:'')); return p.length<2?(p[0]||'the sabha'):p.slice(0,-1).join(', ')+' and '+p[p.length-1];})()}, and when your name is announced during ${recd.length>1?'each sabha':'the sabha'}, we warmly invite you and your family to come forward to the front row for the Aarti labh.</p>
+    <p>In appreciation of your seva, ${PR} for the well-being, happiness and progress of you and your family.</p>
+    <p>Should you have any questions, or need any assistance with your seva, please do not hesitate to contact your local BAPS Accounts team, whose details are below. They will be glad to help.</p>
+    <p>We look forward to welcoming you and your family at the mandir.</p>
+    <p>With gratitude and warm regards,<br>${esc(cname)} Jholi Seva Team<br>BAPS Swaminarayan Sanstha</p>
+    <div class="contact" id="tyContact">For any questions, please contact:<br><b style="color:var(--ink)">${esc(mandir)}</b> — Accounts team</div>`+
+    (p.email?`<div class="mailnote">✓ A copy of this confirmation is on its way to ${esc(p.email)}.</div>`:'');
+  sb.rpc('public_centre_contact',{p_code:code}).then(({data:c})=>{ const box=el('tyContact'); if(!box||!c) return;
+    const reach=[c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'',esc(c.phone||'')].filter(Boolean).join(' · ');
+    box.innerHTML=`For any questions, please contact:<br><b style="color:var(--ink)">${esc(c.mandir)}</b> — Accounts team${c.address?'<br>'+esc(c.address).replace(/\n/g,'<br>'):''}${reach?'<br>'+reach:''}`; });
+  el('details').classList.add('hidden'); el('thanks').classList.remove('hidden'); window.scrollTo(0,0);
+}
+load();
+</script>
+</body>
+</html>

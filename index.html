@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* /nz/jholi without its closing slash would look for css and js in the wrong folder (login tokens in the address are kept) */
+if(/\/jholi$/i.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash);</script>
+<script src="config.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAPS New Zealand — Sponsorship Reporting Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/portal.css">
+<link rel="icon" type="image/png" href="img/baps-logo.png">
+</head>
+<body>
+
+<!-- ========================= LOGIN ========================= -->
+<div id="login" class="hidden">
+  <div class="box">
+    <div class="brandrow"><img src="img/baps-logo.png" alt="BAPS"><div class="logo">Sponsorship Reporting <span>Portal</span></div></div>
+    <p>BAPS Swaminarayan Sanstha New Zealand<br>Jholi Seva</p>
+    <div id="loginForm">
+      <div class="fld" style="text-align:left"><label>Email</label>
+        <input id="loginEmail" type="email" placeholder="you@nz.baps.org" autocomplete="email"></div>
+      <div class="fld" style="text-align:left"><label>Password</label>
+        <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter')signInPassword()"></div>
+      <button class="btn" style="width:100%" onclick="signInPassword()">Sign in</button>
+      <p style="margin-top:14px;font-size:13px"><a href="#" onclick="forgotPass();return false" style="color:var(--plum);font-weight:600">Forgot password?</a></p>
+      <p class="muted" style="margin-top:6px;font-size:12.5px">No login yet? <a href="#" onclick="showReqForm();return false" style="color:var(--plum);font-weight:600">Request access</a></p>
+      <div class="appver-login" id="appVer3"></div>
+    </div>
+    <div id="loginSent" class="hidden"><p id="loginSentMsg">Check your inbox for the link. You can close this tab.</p>
+      <p style="margin-top:12px;font-size:13px"><a href="#" onclick="backToLogin();return false" style="color:var(--plum);font-weight:600">Back to sign in</a></p></div>
+    <div id="reqForm" class="hidden" style="text-align:left">
+      <h3 style="margin:6px 0 4px;text-align:center">Request access</h3>
+      <p class="muted" style="text-align:center;margin:0 0 14px;font-size:13px">Tell us who you are. The portal’s Super Admin will set up your access and email you a link to choose your password.</p>
+      <div class="fld"><label>Full name *</label><input id="rq_n" autocomplete="name"></div>
+      <div class="fld"><label>Email *</label><input id="rq_e" type="email" autocomplete="email"></div>
+      <div class="fld"><label>Mobile</label><input id="rq_m" type="tel" autocomplete="tel"></div>
+      <div class="fld"><label>Your mandir *</label><select id="rq_c" onchange="reqMandals()"><option value="">Choose…</option></select></div>
+      <div class="fld"><label>What will you help with? *</label><select id="rq_h" onchange="reqMandals()"><option value="">Choose…</option><option value="accounts">Accounts (receipts, payments)</option><option value="coordinator">Mandir coordinator (sponsors, sabhas)</option><option value="parasabha">Parasabha lead</option><option value="sponsorship">Event sponsorship</option><option value="other">Something else</option></select></div>
+      <div class="fld hidden" id="rq_pbox"><label>Your parasabha</label><select id="rq_p"><option value="">Choose…</option></select></div>
+      <div class="fld"><label>Anything else? <span class="muted" style="font-weight:400">· optional</span></label><textarea id="rq_note" rows="2"></textarea></div>
+      <button class="btn" style="width:100%" onclick="sendReq()">Send request</button>
+      <p style="margin-top:12px;font-size:13px;text-align:center"><a href="#" onclick="backToLogin();return false" style="color:var(--plum);font-weight:600">Back to sign in</a></p>
+    </div>
+    <div id="pwForm" class="hidden" style="text-align:left">
+      <h3 id="pwTitle" style="margin:6px 0 4px;text-align:center">Choose your password</h3>
+      <p id="pwSub" class="muted" style="text-align:center;margin:0 0 14px">You signed in with a temporary password. Choose your own to continue.</p>
+      <div class="fld"><label>New password</label><input id="pw1" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+      <div class="fld"><label>Confirm new password</label><input id="pw2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')savePw()"></div>
+      <button class="btn" style="width:100%" onclick="savePw()">Save password</button>
+      <p style="margin-top:12px;font-size:13px;text-align:center"><a href="#" onclick="signOut();return false" style="color:var(--muted)">Sign out</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= APP ========================= -->
+<div id="app" class="hidden">
+  <aside>
+    <div class="brandrow"><img src="img/baps-logo.png" alt="BAPS"><div class="brandtext"><div class="brand">Sponsorship Reporting <span>Portal</span></div>
+    <div class="sub">BAPS New Zealand</div></div></div>
+    <nav id="nav"></nav>
+    <div class="foot">
+      <b id="meName">—</b>
+      <span id="meRole" class="muted"></span>
+      <button class="ghost" onclick="signOut()">Sign out</button>
+      <div class="appver" id="appVer"></div>
+    </div>
+  </aside>
+  <div id="mainwrap">
+    <header id="topbar">
+      <button id="menuBtn" onclick="toggleNav()" aria-label="Menu">☰</button>
+      <button id="backBtn" class="btn ghost sm" onclick="goBack()" title="Back to the previous screen (Alt + ←)" aria-label="Back">← <span class="backTxt">Back</span></button>
+      <div class="gsearch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="gq" placeholder="Search sponsors and donors…  (Ctrl+K)" autocomplete="off" oninput="gSearch()" onfocus="gSearch()" onkeydown="gKey(event)">
+        <div id="gres" class="hidden"></div>
+      </div>
+      <div class="newwrap" id="newwrap"><button class="btn sm" onclick="toggleNew(event)" aria-haspopup="true">+ <span class="newTxt">New</span></button><div id="newmenu" class="hidden" role="menu"></div></div>
+      <button class="btn ghost sm" onclick="refreshAll(this)" title="Reload the latest data">↻ <span class="refreshTxt">Refresh</span></button>
+    </header>
+    <main id="view"></main>
+    <footer class="appfoot"><span id="appVer2"></span></footer>
+  </div>
+</div>
+<div id="navscrim" onclick="toggleNav(false)"></div>
+
+<script>
+/* If one part of the portal fails to load, the rest keeps working: each module is a separate file below.
+   This notes any file that fails so its pages can say so (see modMissing in js/core.js). */
+window.MOD_ERRORS=[]; addEventListener('error',e=>{ const f=(e.filename||e.target&&e.target.src||'').match(/js\/([\w-]+)\.js/); if(f) MOD_ERRORS.push(f[1]); },true);
+</script>
+<script src="js/core.js"></script>
+<script>
+/* Load the portal's parts. A part whose module is switched Off in Admin → Modules is not loaded at all.
+   Scripts added this way still run in this order (async=false). */
+(async()=>{
+  const FILES=["email", "income", "events", "jholi-sabhas", "jholi-donors", "jholi-reports", "dik", "projects", "email-activity", "invites", "admin", "banners", "jholi-reminders", "home", "donors", "jholi-counter", "jholi-import", "rts", "nz-sync", "profile"];
+  let M={}; try{ const r=await Promise.race([sb.from('app_settings').select('value').eq('key','modules').maybeSingle(), new Promise(res=>setTimeout(()=>res({}),4000))]);
+    M=JSON.parse((r&&r.data&&r.data.value)||'{}')||{}; }catch(e){ M={}; }
+  window.MODSET=M;
+  const skip=new Set(MODULES.filter(m=>modState(m.k)==='off').flatMap(m=>m.files));
+  [...FILES.filter(f=>!skip.has(f)),'app'].forEach(f=>{ const sc=document.createElement('script'); sc.src='js/'+f+'.js'; sc.async=false; document.body.appendChild(sc); });
+})();
+</script>
+</body>
+</html>

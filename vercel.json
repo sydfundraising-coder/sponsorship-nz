@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/nz", "destination": "/zholi.html" },
+    { "source": "/nz/:code([A-Za-z]{2,4})", "destination": "/zholi.html" },
+    { "source": "/nz/:path*", "destination": "/:path*" }
+  ],
+  "headers": [ { "source": "/(.*)config.js", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ]
+}
